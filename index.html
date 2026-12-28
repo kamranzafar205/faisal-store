@@ -10,49 +10,58 @@ h1{text-align:center;color:#0f766e;margin:5px}
 .box{background:white;padding:12px;border-radius:12px;margin-bottom:10px;box-shadow:0 2px 8px #0001}
 button{padding:10px 14px;border:0;border-radius:8px;background:#0f766e;color:white;font-weight:bold;cursor:pointer;margin:2px}
 button.w{background:#f59e0b;color:black}
+button.smallBtn{padding:6px 12px;font-size:18px}
 input,select{padding:9px;width:100%;margin:4px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{border-bottom:1px solid #eee;padding:8px;text-align:center}
 .low{background:#fee2e2 !important;color:#b91c1c;font-weight:bold}
 .profit{background:#dcfce7;padding:10px;border-radius:10px;text-align:center;font-weight:bold}
 .small{font-size:12px;color:#555}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <h1>فیصل سپر سٹور - ساہنا</h1>
 <p style="text-align:center" class="small">کامران ظفر - 03479543205 | فری ہوم ڈیلیوری</p>
-
 <div class="box">
 <b>موڈ سلیکٹ کریں:</b><br>
 <button onclick="setMode('retail')" id="bRetail">پرچون ریٹ</button>
 <button onclick="setMode('wholesale')" id="bWhole" class="w">ہول سیل ریٹ</button>
 <span id="modeText" style="font-weight:bold"> | ابھی: پرچون</span>
+<button onclick="adminLogin()" style="background:#111827;float:left">🔒 ایڈمن</button>
 </div>
-
 <div class="box">
 <input id="search" placeholder="آئٹم تلاش کریں... جیسے سپریم، چینی" oninput="render()">
 <div id="list"></div>
 </div>
-
 <div class="box">
 <h3>بل / آرڈر</h3>
 <table><tr><th>آئٹم</th><th>تعداد</th><th>ریٹ</th><th>ٹوٹل</th><th></th></tr><tbody id="bill"></tbody></table>
 <p id="weightLine"></p>
-<div class="profit" id="profitBox">کل سیل: 0 | کل خرید: 0 | منافع: 0</div><br>
+<div class="profit hidden" id="profitBox">کل سیل: 0 | کل خرید: 0 | منافع: 0</div>
+<div class="profit" id="totalBox" style="background:#e0f2fe">کل ٹوٹل: 0 روپے</div><br>
 <button onclick="sendWhatsApp()">واٹس ایپ پر بل بھیجیں</button>
 <button onclick="clearBill()" style="background:#dc2626">بل صاف کریں</button>
 </div>
-
-<div class="box">
-<h3>ریٹ بدلیں - ایپ کے اندر ہی</h3>
-<p class="small">آئٹم سلیکٹ کریں، نیا ریٹ لکھیں، Save دبائیں۔ لنک وہی رہے گا۔</p>
+<div class="box hidden" id="adminBox">
+<h3>🔒 ایڈمن - صرف آپ کے لیے</h3>
+<p class="small">یہ حصہ گاہک کو نظر نہیں آئے گا۔</p>
+<h4>ریٹ بدلیں</h4>
 <select id="editSelect"></select>
 <input id="eBuy" type="number" placeholder="نیا Purchase ریٹ">
 <input id="eWhole" type="number" placeholder="نیا Wholesale ریٹ">
 <input id="eRetail" type="number" placeholder="نیا Retail ریٹ">
 <button onclick="saveRate()">Save ریٹ</button>
+<h4>نئی آئٹم ڈالیں</h4>
+<input id="nName" placeholder="آئٹم کا نام - جیسے دال چنا 1 کلو">
+<input id="nUnit" placeholder="یونٹ - جیسے کلو، پیکٹ، گٹو" value="کلو">
+<input id="nWeight" type="number" placeholder="وزن کلو میں - جیسے 1" value="1">
+<input id="nBuy" type="number" placeholder="Purchase ریٹ">
+<input id="nWhole" type="number" placeholder="Wholesale ریٹ">
+<input id="nRetail" type="number" placeholder="Retail ریٹ">
+<button onclick="addNewItem()" style="background:#16a34a">+ نئی آئٹم Save کرو</button>
+<button onclick="logoutAdmin()" style="background:#dc2626">ایڈمن بند کرو</button>
 </div>
-
 <script>
 let items=[
 {name:"چینی 1 کلو",unit:"کلو",weight:1,buy:122,whole:125,retail:130},
@@ -64,34 +73,44 @@ let items=[
 {name:"سپریم چائے 1850 والی 900 گرام",unit:"پیکٹ",weight:0.9,buy:1600,whole:1750,retail:1850},
 ];
 let mode='retail';
+let isAdmin=false;
 let cart={};
 function priceOf(it){return mode=='retail'?it.retail:it.whole}
 function setMode(m){mode=m;document.getElementById('modeText').innerText=' | ابھی: '+(m=='retail'?'پرچون':'ہول سیل');render();renderBill()}
+function adminLogin(){
+ let p=prompt('ایڈمن پاس ورڈ لکھو:');
+ if(p=='1234'){isAdmin=true;document.getElementById('adminBox').classList.remove('hidden');alert('ایڈمن کھل گیا! اب آپ کو خرید ریٹ اور منافع نظر آئے گا۔');render();renderBill();}
+ else{alert('غلط پاس ورڈ!')}
+}
+function logoutAdmin(){isAdmin=false;document.getElementById('adminBox').classList.add('hidden');render();renderBill();}
 function render(){
  let q=document.getElementById('search').value||'';
  let html='';
  items.forEach((it,i)=>{
   if(!it.name.includes(q)) return;
   let p=priceOf(it);
-  html+=`<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:8px"><div><b>${it.name}</b><br><span class="small">خرید ${it.buy} | ${mode=='retail'?'پرچون':'ہول سیل'} ${p} | ${it.unit}</span></div><button onclick="add(${i})">+ Add</button></div>`;
+  let qty=cart[i]||0;
+  let buyText=isAdmin?`خرید ${it.buy} | `:``;
+  html+=`<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:8px"><div><b>${it.name}</b><br><span class="small">${buyText}${mode=='retail'?'پرچون':'ہول سیل'} ${p} روپے / ${it.unit}</span></div><div><button class="smallBtn" onclick="changeQty(${i},-1)">-</button> <b>${qty}</b> <button class="smallBtn" onclick="changeQty(${i},1)">+</button></div></div>`;
  });
  document.getElementById('list').innerHTML=html||'کوئی آئٹم نہیں ملی';
  let sel=document.getElementById('editSelect');
- if(sel.options.length!=items.length){sel.innerHTML=items.map((it,i)=>`<option value="${i}">${it.name}</option>`).join('')}
+ sel.innerHTML=items.map((it,i)=>`<option value="${i}">${it.name}</option>`).join('');
 }
-function add(i){cart[i]=(cart[i]||0)+1;renderBill()}
-function changeQty(i,d){cart[i]+=d;if(cart[i]<=0)delete cart[i];renderBill()}
+function changeQty(i,d){cart[i]=(cart[i]||0)+d;if(cart[i]<=0)delete cart[i];render();renderBill()}
 function renderBill(){
  let total=0,buyTotal=0,wt=0,html='';
  for(let i in cart){
   let it=items[i],qty=cart[i],p=priceOf(it),t=p*qty;
   total+=t;buyTotal+=it.buy*qty;wt+=it.weight*qty;
   let isLow=p<it.buy;
-  html+=`<tr class="${isLow?'low':''}"><td>${it.name}<br>${isLow?'<span>⚠️ LOW PRICE - نقصان!</span>':''}</td><td><button onclick="changeQty(${i},-1)">-</button> ${qty} ${it.unit} <button onclick="changeQty(${i},1)">+</button></td><td>${p}</td><td>${t}</td><td><button onclick="changeQty(${i},-100)" style="background:#dc2626">x</button></td></tr>`;
+  html+=`<tr class="${isLow&&isAdmin?'low':''}"><td>${it.name}<br>${isLow&&isAdmin?'<span>⚠️ LOW PRICE - نقصان!</span>':''}</td><td><button onclick="changeQty(${i},-1)">-</button> ${qty} ${it.unit} <button onclick="changeQty(${i},1)">+</button></td><td>${p}</td><td>${t}</td><td><button onclick="changeQty(${i},-100)" style="background:#dc2626">x</button></td></tr>`;
  }
  document.getElementById('bill').innerHTML=html||'<tr><td colspan=5>بل خالی ہے</td></tr>';
  document.getElementById('weightLine').innerText='کل وزن: '+wt.toFixed(2)+' کلو';
  document.getElementById('profitBox').innerText=`کل سیل: ${total} | کل خرید: ${buyTotal} | منافع: ${total-buyTotal} روپے`;
+ document.getElementById('profitBox').classList.toggle('hidden',!isAdmin);
+ document.getElementById('totalBox').innerText='کل ٹوٹل: '+total+' روپے';
 }
 function saveRate(){
  let i=document.getElementById('editSelect').value;
@@ -102,11 +121,25 @@ function saveRate(){
  alert('ریٹ بدل گیا! '+items[i].name);
  render();renderBill();
 }
-function clearBill(){cart={};renderBill()}
+function addNewItem(){
+ let n=document.getElementById('nName').value;
+ let u=document.getElementById('nUnit').value||'کلو';
+ let wt=Number(document.getElementById('nWeight').value)||1;
+ let b=Number(document.getElementById('nBuy').value)||0;
+ let w=Number(document.getElementById('nWhole').value)||0;
+ let r=Number(document.getElementById('nRetail').value)||0;
+ if(!n||!r){alert('نام اور Retail ریٹ لکھنا ضروری ہے!');return;}
+ items.push({name:n,unit:u,weight:wt,buy:b,whole:w,retail:r});
+ alert('نئی آئٹم ڈل گئی! '+n);
+ document.getElementById('nName').value='';document.getElementById('nBuy').value='';document.getElementById('nWhole').value='';document.getElementById('nRetail').value='';
+ render();renderBill();
+}
+function clearBill(){cart={};render();renderBill()}
 function sendWhatsApp(){
  let msg='فیصل سپر سٹور - آرڈر%0A';
  for(let i in cart){let it=items[i];msg+=`${it.name} - ${cart[i]} ${it.unit} x ${priceOf(it)} = ${priceOf(it)*cart[i]}%0A`}
- msg+=document.getElementById('profitBox').innerText;
+ let total=0;for(let i in cart){total+=priceOf(items[i])*cart[i];}
+ msg+=`کل ٹوٹل: ${total} روپے`;
  window.open('https://wa.me/923479543205?text='+msg);
 }
 render();renderBill();
