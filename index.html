@@ -1,1 +1,39 @@
 
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فیصل سپر سٹور - ساہنا</title>
+<style>
+body{font-family:Arial;background:#f1f5f9;margin:0;padding:10px}
+h1{text-align:center;color:#0f766e;margin:5px}
+.box{background:white;padding:12px;border-radius:12px;margin-bottom:10px;box-shadow:0 2px 8px #0001}
+button{padding:10px 14px;border:0;border-radius:8px;background:#0f766e;color:white;font-weight:bold;cursor:pointer;margin:2px}
+button.w{background:#f59e0b;color:black}
+button.smallBtn{padding:6px 12px;font-size:18px}
+input,select{padding:9px;width:100%;margin:4px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #eee;padding:8px;text-align:center}
+.low{background:#fee2e2 !important;color:#b91c1c;font-weight:bold}
+.profit{background:#dcfce7;padding:10px;border-radius:10px;text-align:center;font-weight:bold}
+.small{font-size:12px;color:#555}
+.hidden{display:none}
+label{font-size:13px;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>فیصل سپر سٹور - ساہنا</h1>
+<p style="text-align:center" class="small">کامران ظفر - 03479543205 | فری ہوم ڈیلیوری</p>
+<div class="box">
+<b>موڈ:</b>
+<button onclick="setMode('retail')">پرچون ریٹ</button>
+<button onclick="setMode('wholesale')" class="w">ہول سیل ریٹ</button>
+<span id="modeText"> | ابھی: پرچون</span>
+<button onclick="adminLogin()" style="background:#111827;float:left">🔒 ایڈمن</button>
+</div>
+<div class="box">
+<input id="search" placeholder="تلاش کریں... جیسے سپریم، چینی" oninput="render()">
+<div id="list"></div>
+</div>
+<div class="
