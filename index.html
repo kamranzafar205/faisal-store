@@ -1,1 +1,123 @@
 
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فیصل سپر سٹور - ساہنا</title>
+<style>
+body{font-family:Arial;background:#f1f5f9;margin:0;padding:10px}
+h1{text-align:center;color:#0f766e;margin:5px}
+.box{background:white;padding:12px;border-radius:12px;margin-bottom:10px;box-shadow:0 2px 8px #0001}
+button{padding:9px 12px;border:0;border-radius:8px;background:#0f766e;color:white;font-weight:bold;cursor:pointer;margin:2px}
+button.w{background:#f59e0b;color:black}
+button.smallBtn{padding:6px 12px;font-size:18px}
+button.voiceBtn{background:#dc2626;font-size:18px;padding:14px;width:100%}
+button.cat{background:#e2e8f0;color:#111}
+button.cat.active{background:#0f766e;color:white}
+input,select{padding:9px;width:100%;margin:4px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #eee;padding:8px;text-align:center}
+.profit{background:#dcfce7;padding:10px;border-radius:10px;text-align:center;font-weight:bold}
+.small{font-size:12px;color:#555}
+.hidden{display:none}
+.pimg{width:62px;height:62px;object-fit:cover;border-radius:10px;border:1px solid #ddd}
+.itemRow{display:flex;gap:8px;align-items:center;border-bottom:1px solid #eee;padding:8px 2px}
+.wcalc{background:#fef9c3;padding:8px;border-radius:8px;margin-top:5px}
+</style>
+</head>
+<body>
+<h1>فیصل سپر سٹور - ساہنا</h1>
+<p style="text-align:center" class="small">کامران ظفر - 03479543205 | فری ہوم ڈیلیوری</p>
+<div class="box" style="background:#fef3c7"><h3 style="margin:0">🎤 بول کر بل بناؤ</h3><button id="voiceBtn" class="voiceBtn" onclick="startVoice()">🎤 بولنے کے لیے دباؤ</button><p id="voiceText" style="font-weight:bold;text-align:center">...</p></div>
+<div class="box">
+<button onclick="setMode('retail')">پرچون</button><button onclick="setMode('wholesale')" class="w">ہول سیل</button><span id="modeText"> | ابھی: پرچون</span><button onclick="adminLogin()" style="background:#111827;float:left">🔒 ایڈمن</button><br><br>
+<button class="cat active" onclick="setCat('all',this)">سب</button><button class="cat" onclick="setCat('chai',this)">🫖 چائے</button><button class="cat" onclick="setCat('dal',this)">🥣 دالیں</button><button class="cat" onclick="setCat('masala',this)">🌶️ مصالحہ</button><button class="cat" onclick="setCat('surf',this)">🧴 سرف صابن</button><button class="cat" onclick="setCat('paste',this)">🪥 پیسٹ</button><button class="cat" onclick="setCat('ketchup',this)">🍅 کیچپ</button><button class="cat" onclick="setCat('weight',this)">⚖️ تول والی</button>
+</div>
+<div class="box"><input id="search" placeholder="تلاش کریں..." oninput="render()"><div id="list"></div></div>
+<div class="box"><h3>بل / آرڈر</h3><table><tr><th>آئٹم</th><th>تعداد</th><th>ریٹ</th><th>ٹوٹل</th><th></th></tr><tbody id="bill"></tbody></table><p id="weightLine"></p><div class="profit hidden" id="profitBox"></div><div class="profit" id="totalBox" style="background:#e0f2fe">کل ٹوٹل: 0 روپے</div><br><button onclick="sendWhatsApp()">واٹس ایپ پر بل بھیجیں</button><button onclick="clearBill()" style="background:#dc2626">بل صاف کریں</button></div>
+<div class="box hidden" id="adminBox">
+<h3>🔒 ایڈمن - Edit / Delete / Add سب یہیں سے</h3>
+<h4>✏️ کسی بھی آئٹم کو Edit کرو</h4>
+<select id="editSelect" onchange="loadForEdit()"></select>
+<input id="eName" placeholder="نام بدلو - جیسے Lux Sabun">
+<select id="eCat"><option value="chai">چائے</option><option value="dal">دالیں</option><option value="masala">مصالحہ</option><option value="surf">سرف صابن</option><option value="paste">پیسٹ</option><option value="ketchup">کیچپ</option><option value="weight">تول والی</option></select>
+<input id="eBuy" type="number" placeholder="Purchase">
+<input id="eWhole" type="number" placeholder="Wholesale">
+<input id="eRetail" type="number" placeholder="Retail">
+<label>📷 تصویر بدلو</label><input type="file" id="ePic" accept="image/*">
+<label><input type="checkbox" id="eIsWeight" style="width:auto"> تول والی (KG)</label>
+<button onclick="saveEdit()" style="background:#16a34a">✅ Edit Save کرو</button>
+<button onclick="deleteItem()" style="background:#dc2626">🗑️ یہ آئٹم Delete کرو</button>
+<h4>➕ نئی آئٹم ڈالو</h4>
+<input id="nName" placeholder="نام">
+<select id="nCat"><option value="chai">چائے</option><option value="dal">دالیں</option><option value="masala">مصالحہ</option><option value="surf">سرف صابن</option><option value="paste">پیسٹ</option><option value="ketchup">کیچپ</option><option value="weight">تول والی</option></select>
+<input id="nBuyPer" type="number" placeholder="Purchase"><input id="nWholePer" type="number" placeholder="Wholesale"><input id="nRetailPer" type="number" placeholder="Retail">
+<label>📷 تصویر</label><input type="file" id="nPic" accept="image/*">
+<label><input type="checkbox" id="nIsWeight" style="width:auto"> تول والی (KG)</label>
+<button onclick="addNewItem()" style="background:#16a34a">+ نئی آئٹم Save کرو</button>
+<button onclick="logoutAdmin()" style="background:#dc2626">ایڈمن بند کرو</button>
+</div>
+<script>
+let S="https://www.globalmartpk.com/cdn/shop/files/Untitled_aea67642-514b-4cc7-9c6c-cb8bd644ce07.jpg?v=1748075948";
+let items=[
+{name:"Supreme Chai 100 Wali",cat:"chai",unit:"پیکٹ",weight:0.1,pieces:1,isWeight:false,buy:87,whole:93,retail:100,pic:S,keys:["supreme"]},
+{name:"Supreme Chai 200 Wali",cat:"chai",unit:"پیکٹ",weight:0.2,pieces:1,isWeight:false,buy:172,whole:175,retail:200,pic:S,keys:["supreme"]},
+{name:"Qamar Chai",cat:"chai",unit:"پیکٹ",weight:0.2,pieces:1,isWeight:false,buy:160,whole:175,retail:190,pic:"https://via.placeholder.com/100x100/059669/fff?text=Qamar",keys:["qamar"]},
+{name:"Lipton Chai",cat:"chai",unit:"پیکٹ",weight:0.2,pieces:1,isWeight:false,buy:190,whole:210,retail:230,pic:"https://via.placeholder.com/100x100/DC2626/fff?text=Lipton",keys:["lipton"]},
+{name:"Tapal Danedar",cat:"chai",unit:"پیکٹ",weight:0.2,pieces:1,isWeight:false,buy:200,whole:220,retail:240,pic:"https://via.placeholder.com/100x100/16A34A/fff?text=Tapal",keys:["tapal"]},
+{name:"Vital Chai",cat:"chai",unit:"پیکٹ",weight:0.2,pieces:1,isWeight:false,buy:170,whole:185,retail:200,pic:"https://via.placeholder.com/100x100/EAB308/000?text=Vital",keys:["vital"]},
+{name:"Chini 1 Kilo",cat:"weight",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:122,whole:125,retail:130,pic:"https://via.placeholder.com/100x100/F8FAFC/000?text=Chini",keys:["chini"]},
+{name:"Chawal Purana 1 Kilo",cat:"weight",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:320,whole:340,retail:360,pic:"https://via.placeholder.com/100x100/FEF3C7/000?text=Chawal",keys:["chawal"]},
+{name:"Dal Chana 1 Kilo",cat:"dal",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:280,whole:300,retail:320,pic:"https://via.placeholder.com/100x100/FDE68A/000?text=Chana",keys:["chana"]},
+{name:"Dal Masoor 1 Kilo",cat:"dal",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:260,whole:280,retail:300,pic:"https://via.placeholder.com/100x100/FCA5A5/000?text=Masoor",keys:["masoor"]},
+{name:"Dal Moong 1 Kilo",cat:"dal",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:300,whole:320,retail:340,pic:"https://via.placeholder.com/100x100/A7F3D0/000?text=Moong",keys:["moong"]},
+{name:"Dal Mash 1 Kilo",cat:"dal",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:380,whole:400,retail:430,pic:"https://via.placeholder.com/100x100/E2E8F0/000?text=Mash",keys:["mash"]},
+{name:"Besan 1 Kilo",cat:"weight",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:180,whole:200,retail:220,pic:"https://via.placeholder.com/100x100/FEF9C3/000?text=Besan",keys:["besan"]},
+{name:"Bajra 1 Kilo",cat:"weight",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:120,whole:135,retail:150,pic:"https://via.placeholder.com/100x100/D6D3D1/000?text=Bajra",keys:["bajra"]},
+{name:"Sooji 1 Kilo",cat:"weight",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:160,whole:180,retail:200,pic:"https://via.placeholder.com/100x100/FFFBEB/000?text=Sooji",keys:["sooji"]},
+{name:"Maida 1 Kilo",cat:"weight",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:140,whole:155,retail:170,pic:"https://via.placeholder.com/100x100/FFFFFF/000?text=Maida",keys:["maida"]},
+{name:"Zeera 1 Kilo",cat:"masala",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:1800,whole:2000,retail:2200,pic:"https://via.placeholder.com/100x100/A16207/fff?text=Zeera",keys:["zeera"]},
+{name:"Dalchini 1 Kilo",cat:"masala",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:1400,whole:1600,retail:1800,pic:"https://via.placeholder.com/100x100/92400E/fff?text=Dalchini",keys:["dalchini"]},
+{name:"Kali Mirch 1 Kilo",cat:"masala",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:2800,whole:3000,retail:3300,pic:"https://via.placeholder.com/100x100/111827/fff?text=Mirch",keys:["mirch"]},
+{name:"Haldi 1 Kilo",cat:"masala",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:500,whole:550,retail:600,pic:"https://via.placeholder.com/100x100/F59E0B/fff?text=Haldi",keys:["haldi"]},
+{name:"Dhania 1 Kilo",cat:"masala",unit:"کلو",weight:1,pieces:1,isWeight:true,buy:600,whole:650,retail:700,pic:"https://via.placeholder.com/100x100/16A34A/fff?text=Dhania",keys:["dhania"]},
+{name:"Surf Excel 1 Kilo",cat:"surf",unit:"پیکٹ",weight:1,pieces:1,isWeight:false,buy:450,whole:480,retail:520,pic:"https://via.placeholder.com/100x100/2563EB/fff?text=Surf",keys:["surf"]},
+{name:"Sabun Local",cat:"surf",unit:"عدد",weight:0.15,pieces:1,isWeight:false,buy:120,whole:135,retail:150,pic:"https://via.placeholder.com/100x100/F9A8D4/000?text=Sabun",keys:["sabun"]},
+{name:"Colgate Paste",cat:"paste",unit:"عدد",weight:0.12,pieces:1,isWeight:false,buy:220,whole:240,retail:270,pic:"https://via.placeholder.com/100x100/DC2626/fff?text=Colgate",keys:["colgate"]},
+{name:"Medicam Paste",cat:"paste",unit:"عدد",weight:0.12,pieces:1,isWeight:false,buy:200,whole:220,retail:250,pic:"https://via.placeholder.com/100x100/059669/fff?text=Medicam",keys:["medicam"]},
+{name:"Doctor Paste",cat:"paste",unit:"عدد",weight:0.12,pieces:1,isWeight:false,buy:180,whole:200,retail:230,pic:"https://via.placeholder.com/100x100/2563EB/fff?text=Doctor",keys:["doctor"]},
+{name:"Sensodyne Paste",cat:"paste",unit:"عدد",weight:0.12,pieces:1,isWeight:false,buy:450,whole:480,retail:520,pic:"https://via.placeholder.com/100x100/0F766E/fff?text=Sensodyne",keys:["sensodyne"]},
+{name:"National Ketchup",cat:"ketchup",unit:"بوتل",weight:0.5,pieces:1,isWeight:false,buy:300,whole:330,retail:360,pic:"https://via.placeholder.com/100x100/DC2626/fff?text=National",keys:["national"]},
+{name:"Shan Ketchup",cat:"ketchup",unit:"بوتل",weight:0.5,pieces:1,isWeight:false,buy:280,whole:310,retail:340,pic:"https://via.placeholder.com/100x100/16A34A/fff?text=Shan",keys:["shan"]},
+];
+let mode='retail';let isAdmin=false;let cart={};let curCat='all';
+function priceOf(it){return mode=='retail'?it.retail:it.whole}
+function setMode(m){mode=m;document.getElementById('modeText').innerText=' | ابھی: '+(m=='retail'?'پرچون':'ہول سیل');render();renderBill()}
+function setCat(c,el){curCat=c;document.querySelectorAll('.cat').forEach(b=>b.classList.remove('active'));el.classList.add('active');render()}
+function adminLogin(){let p=prompt('ایڈمن پاس ورڈ:');if(p=='1234'){isAdmin=true;document.getElementById('adminBox').classList.remove('hidden');alert('ایڈمن کھل گیا!');render();renderBill();}else{alert('غلط پاس ورڈ!')}}
+function logoutAdmin(){isAdmin=false;document.getElementById('adminBox').classList.add('hidden');render();renderBill()}
+function render(){
+ let q=(document.getElementById('search').value||'').toLowerCase();let html='';
+ items.forEach((it,i)=>{
+  if(curCat!='all' && it.cat!=curCat && !(curCat=='weight' && it.isWeight)) return;
+  if(q && !it.name.toLowerCase().includes(q) && !it.keys.some(k=>k.includes(q))) return;
+  let p=priceOf(it);let qty=cart[i]||0;let buyText=isAdmin?`خرید ${it.buy} | `:``;
+  let wcalc='';if(it.isWeight){wcalc=`<div class="wcalc">⚖️ <input id="rs${i}" type="number" placeholder="روپے" style="width:48%;display:inline" oninput="calcFromRs(${i})"> <input id="gm${i}" type="number" placeholder="گرام" style="width:48%;display:inline" oninput="calcFromGm(${i})"><br><span id="wout${i}" class="small"></span><br><button onclick="addByWeight(${i})" style="background:#16a34a;width:100%">بل میں ڈالو</button></div>`;}
+  html+=`<div class="itemRow"><img class="pimg" src="${it.pic}"><div style="flex:1"><b>${it.name}</b><br><span class="small">${buyText}${mode=='retail'?'پرچون':'ہول سیل'} ${p} / ${it.unit}</span><br><label style="font-size:11px">📷 تصویر بدلو: <input type="file" accept="image/*" style="padding:2px" onchange="changePic(${i},this)"></label>${wcalc}</div><div><button class="smallBtn" onclick="changeQty(${i},-1)">-</button> <b>${it.isWeight?Number(qty).toFixed(2):qty}</b> <button class="smallBtn" onclick="changeQty(${i},1)">+</button></div></div>`;
+ });
+ document.getElementById('list').innerHTML=html||'کوئی آئٹم نہیں ملی';
+ let sel=document.getElementById('editSelect');let cur=sel.value;sel.innerHTML=items.map((it,i)=>`<option value="${i}">${it.name}</option>`).join('');if(cur)sel.value=cur;loadForEdit();
+}
+function loadForEdit(){let i=document.getElementById('editSelect').value;if(!i && i!==0)return;let it=items[i];if(!it)return;document.getElementById('eName').value=it.name;document.getElementById('eCat').value=it.cat;document.getElementById('eBuy').value=it.buy;document.getElementById('eWhole').value=it.whole;document.getElementById('eRetail').value=it.retail;document.getElementById('eIsWeight').checked=it.isWeight;}
+function saveEdit(){
+ let i=document.getElementById('editSelect').value;let it=items[i];
+ let newName=document.getElementById('eName').value||it.name;
+ let doSave=function(pic){it.name=newName;it.cat=document.getElementById('eCat').value;it.buy=Number(document.getElementById('eBuy').value)||it.buy;it.whole=Number(document.getElementById('eWhole').value)||it.whole;it.retail=Number(document.getElementById('eRetail').value)||it.retail;it.isWeight=document.getElementById('eIsWeight').checked;it.unit=it.isWeight?'کلو':it.unit;if(pic)it.pic=pic;it.keys=[newName.toLowerCase()];alert('Edit ہو گیا! اب یہ ہے: '+newName);render();renderBill();};
+ let f=document.getElementById('ePic').files[0];if(f){let r=new FileReader();r.onload=function(e){doSave(e.target.result)};r.readAsDataURL(f)}else doSave(null);
+}
+function deleteItem(){let i=document.getElementById('editSelect').value;let n=items[i].name;if(!confirm(n+' کو Delete کر دوں؟ اس کی جگہ نئی ڈال سکتے ہو۔'))return;items.splice(i,1);delete cart[i];alert(n+' Delete ہو گیا!');render();renderBill();}
+function changePic(i,input){let f=input.files[0];if(!f)return;let r=new FileReader();r.onload=function(e){items[i].pic=e.target.result;render()};r.readAsDataURL(f)}
+function calcFromRs(i){let rs=Number(document.getElementById('rs'+i).value)||0;let p=priceOf(items[i]);let g=rs/p*1000;document.getElementById('wout'+i).innerText=`${rs} روپے = ${g.toFixed(0)} گرام`;document.getElementById('gm'+i).value=Math.round(g);}
+function calcFromGm(i){let g=Number(document.getElementById('gm'+i).value)||0;let p=priceOf(items[i]);let rs=g/1000*p;document.getElementById('wout'+i).innerText=`${g} گرام = ${rs.toFixed(0)} روپے`;document.getElementById('rs'+i).value=Math.round(rs);}
+function addByWeight(i){let g=Number(document.getElementById('gm'+i).value)||0;if(!g){alert('پہلے روپے یا گرام لکھو!');return;}cart[i]=(cart[i]||0)+g/1000;render();renderBill();}
