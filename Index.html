@@ -1,1 +1,66 @@
 
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فیصل سپر سٹور</title>
+<style>
+body{font-family:Arial;background:#f1f5f9;margin:0;padding:10px}
+h1{text-align:center;color:#0f766e}
+.box{background:white;padding:12px;border-radius:12px;margin-bottom:10px}
+button{padding:9px 12px;border:0;border-radius:8px;background:#0f766e;color:white;font-weight:bold;margin:2px}
+button.w{background:#f59e0b;color:black}
+button.cat{background:#e2e8f0;color:#111}
+button.cat.active{background:#0f766e;color:white}
+button.smallBtn{padding:6px 14px;font-size:20px}
+input,select{padding:9px;width:100%;margin:4px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid #eee;padding:8px;text-align:center}
+.pimg{width:60px;height:60px;object-fit:cover;border-radius:10px;border:1px solid #ddd}
+.itemRow{display:flex;gap:8px;align-items:center;border-bottom:1px solid #eee;padding:8px 2px}
+.small{font-size:12px;color:#555}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h1>فیصل سپر سٹور - ساہنا</h1>
+<p style="text-align:center" class="small">کامران ظفر - 03479543205</p>
+<div class="box">
+<button onclick="setMode('retail')">پرچون</button><button onclick="setMode('wholesale')" class="w">ہول سیل</button><span id="modeText"> | ابھی: پرچون</span><button onclick="adminLogin()" style="background:#111827;float:left">🔒 ایڈمن</button><br><br>
+<button class="cat active" onclick="setCat('all',this)">سب</button><button class="cat" onclick="setCat('chai',this)">🫖 چائے</button><button class="cat" onclick="setCat('dal',this)">🥣 دالیں</button><button class="cat" onclick="setCat('masala',this)">🌶️ مصالحہ</button><button class="cat" onclick="setCat('surf',this)">🧴 سرف صابن</button><button class="cat" onclick="setCat('paste',this)">🪥 پیسٹ</button><button class="cat" onclick="setCat('ketchup',this)">🍅 کیچپ</button>
+</div>
+<div class="box">
+<input id="search" placeholder="تلاش کریں..." oninput="doSearch()">
+<div id="list">
+<div class="itemRow" data-cat="chai" data-name="supreme"><img class="pimg" src="https://www.globalmartpk.com/cdn/shop/files/Untitled_aea67642-514b-4cc7-9c6c-cb8bd644ce07.jpg?v=1748075948"><div style="flex:1"><b>Supreme Chai 100 Wali</b><br><span class="small price" data-retail="100" data-whole="93">پرچون 100 روپے</span></div><div><button class="smallBtn" onclick="addBill('Supreme Chai 100 Wali',100)">+</button></div></div>
+<div class="itemRow" data-cat="chai" data-name="supreme"><img class="pimg" src="https://www.globalmartpk.com/cdn/shop/files/Untitled_aea67642-514b-4cc7-9c6c-cb8bd644ce07.jpg?v=1748075948"><div style="flex:1"><b>Supreme Chai 200 Wali</b><br><span class="small price" data-retail="200" data-whole="175">پرچون 200 روپے</span></div><div><button class="smallBtn" onclick="addBill('Supreme Chai 200 Wali',200)">+</button></div></div>
+<div class="itemRow" data-cat="chai" data-name="qamar"><img class="pimg" src="https://via.placeholder.com/100x100/059669/fff?text=Qamar"><div style="flex:1"><b>Qamar Chai</b><br><span class="small price" data-retail="190" data-whole="175">پرچون 190 روپے</span></div><div><button class="smallBtn" onclick="addBill('Qamar Chai',190)">+</button></div></div>
+<div class="itemRow" data-cat="chai" data-name="lipton"><img class="pimg" src="https://via.placeholder.com/100x100/DC2626/fff?text=Lipton"><div style="flex:1"><b>Lipton Chai</b><br><span class="small price" data-retail="230" data-whole="210">پرچون 230 روپے</span></div><div><button class="smallBtn" onclick="addBill('Lipton Chai',230)">+</button></div></div>
+<div class="itemRow" data-cat="dal" data-name="chana"><img class="pimg" src="https://via.placeholder.com/100x100/FDE68A/000?text=Chana"><div style="flex:1"><b>Dal Chana 1 Kilo</b><br><span class="small price" data-retail="320" data-whole="300">پرچون 320 روپے / کلو</span></div><div><button class="smallBtn" onclick="addBill('Dal Chana 1 Kilo',320)">+</button></div></div>
+<div class="itemRow" data-cat="dal" data-name="masoor"><img class="pimg" src="https://via.placeholder.com/100x100/FCA5A5/000?text=Masoor"><div style="flex:1"><b>Dal Masoor 1 Kilo</b><br><span class="small price" data-retail="300" data-whole="280">پرچون 300 روپے / کلو</span></div><div><button class="smallBtn" onclick="addBill('Dal Masoor 1 Kilo',300)">+</button></div></div>
+<div class="itemRow" data-cat="masala" data-name="zeera"><img class="pimg" src="https://via.placeholder.com/100x100/A16207/fff?text=Zeera"><div style="flex:1"><b>Zeera 1 Kilo</b><br><span class="small price" data-retail="2200" data-whole="2000">پرچون 2200 روپے / کلو</span></div><div><button class="smallBtn" onclick="addBill('Zeera 1 Kilo',2200)">+</button></div></div>
+<div class="itemRow" data-cat="masala" data-name="haldi"><img class="pimg" src="https://via.placeholder.com/100x100/F59E0B/fff?text=Haldi"><div style="flex:1"><b>Haldi 1 Kilo</b><br><span class="small price" data-retail="600" data-whole="550">پرچون 600 روپے / کلو</span></div><div><button class="smallBtn" onclick="addBill('Haldi 1 Kilo',600)">+</button></div></div>
+<div class="itemRow" data-cat="surf" data-name="surf"><img class="pimg" src="https://via.placeholder.com/100x100/2563EB/fff?text=Surf"><div style="flex:1"><b>Surf Excel 1 Kilo</b><br><span class="small price" data-retail="520" data-whole="480">پرچون 520 روپے</span></div><div><button class="smallBtn" onclick="addBill('Surf Excel',520)">+</button></div></div>
+<div class="itemRow" data-cat="surf" data-name="sabun"><img class="pimg" src="https://via.placeholder.com/100x100/F9A8D4/000?text=Sabun"><div style="flex:1"><b>Sabun Local</b><br><span class="small price" data-retail="150" data-whole="135">پرچون 150 روپے</span></div><div><button class="smallBtn" onclick="addBill('Sabun Local',150)">+</button></div></div>
+<div class="itemRow" data-cat="paste" data-name="colgate"><img class="pimg" src="https://via.placeholder.com/100x100/DC2626/fff?text=Colgate"><div style="flex:1"><b>Colgate Paste</b><br><span class="small price" data-retail="270" data-whole="240">پرچون 270 روپے</span></div><div><button class="smallBtn" onclick="addBill('Colgate Paste',270)">+</button></div></div>
+<div class="itemRow" data-cat="paste" data-name="medicam"><img class="pimg" src="https://via.placeholder.com/100x100/059669/fff?text=Medicam"><div style="flex:1"><b>Medicam Paste</b><br><span class="small price" data-retail="250" data-whole="220">پرچون 250 روپے</span></div><div><button class="smallBtn" onclick="addBill('Medicam Paste',250)">+</button></div></div>
+<div class="itemRow" data-cat="ketchup" data-name="national"><img class="pimg" src="https://via.placeholder.com/100x100/DC2626/fff?text=National"><div style="flex:1"><b>National Ketchup</b><br><span class="small price" data-retail="360" data-whole="330">پرچون 360 روپے</span></div><div><button class="smallBtn" onclick="addBill('National Ketchup',360)">+</button></div></div>
+<div class="itemRow" data-cat="dal" data-name="besan"><img class="pimg" src="https://via.placeholder.com/100x100/FEF9C3/000?text=Besan"><div style="flex:1"><b>Besan 1 Kilo</b><br><span class="small price" data-retail="220" data-whole="200">پرچون 220 روپے / کلو</span><br><span class="small">⚖️ 50 روپے = 227 گرام</span></div><div><button class="smallBtn" onclick="addBill('Besan 1 Kilo',220)">+</button></div></div>
+</div>
+</div>
+<div class="box"><h3>بل / آرڈر</h3><table><tr><th>آئٹم</th><th>تعداد</th><th>ٹوٹل</th><th></th></tr><tbody id="bill"><tr><td colspan="4">بل خالی ہے</td></tr></tbody></table><div id="totalBox" style="background:#e0f2fe;padding:10px;border-radius:10px;text-align:center;font-weight:bold">کل ٹوٹل: 0 روپے</div><br><button onclick="sendWhatsApp()">واٹس ایپ پر بل بھیجیں</button><button onclick="clearBill()" style="background:#dc2626">بل صاف کریں</button></div>
+<script>
+var cart={};var mode='retail';
+function setMode(m){mode=m;document.getElementById('modeText').innerText=' | ابھی: '+(m=='retail'?'پرچون':'ہول سیل');var prices=document.querySelectorAll('.price');for(var i=0;i<prices.length;i++){var p=prices[i];var v=mode=='retail'?p.getAttribute('data-retail'):p.getAttribute('data-whole');p.innerText=(mode=='retail'?'پرچون ':'ہول سیل ')+v+' روپے';}renderBill();}
+function setCat(c,el){var btns=document.querySelectorAll('.cat');for(var i=0;i<btns.length;i++)btns[i].classList.remove('active');el.classList.add('active');var rows=document.querySelectorAll('.itemRow');for(var j=0;j<rows.length;j++){if(c=='all'||rows[j].getAttribute('data-cat')==c)rows[j].classList.remove('hidden');else rows[j].classList.add('hidden');}}
+function doSearch(){var q=(document.getElementById('search').value||'').toLowerCase();var rows=document.querySelectorAll('.itemRow');for(var j=0;j<rows.length;j++){var n=rows[j].getAttribute('data-name')||'';var t=rows[j].innerText.toLowerCase();if(!q||t.indexOf(q)!==-1||n.indexOf(q)!==-1)rows[j].classList.remove('hidden');else rows[j].classList.add('hidden');}}
+function addBill(name,price){var p=mode=='retail'?price:price;if(!cart[name])cart[name]={qty:0,price:price};cart[name].qty++;renderBill();alert(name+' بل میں ڈل گیا!');}
+function changeQty2(name,d){if(!cart[name])return;cart[name].qty+=d;if(cart[name].qty<=0)delete cart[name];renderBill();}
+function renderBill(){var total=0;var html='';for(var n in cart){var it=cart[n];var t=it.price*it.qty;total+=t;html+='<tr><td>'+n+'</td><td><button onclick="changeQty2(\''+n+'\',-1)">-</button> '+it.qty+' <button onclick="changeQty2(\''+n+'\',1)">+</button></td><td>'+t+'</td><td><button onclick="changeQty2(\''+n+'\',-100)" style="background:#dc2626">x</button></td></tr>';}document.getElementById('bill').innerHTML=html||'<tr><td colspan="4">بل خالی ہے</td></tr>';document.getElementById('totalBox').innerText='کل ٹوٹل: '+total+' روپے';}
+function clearBill(){cart={};renderBill();}
+function sendWhatsApp(){var msg='فیصل سپر سٹور - آرڈر%0A';var total=0;for(var n in cart){var it=cart[n];msg+=n+' - '+it.qty+' x '+it.price+' = '+(it.qty*it.price)+'%0A';total+=it.qty*it.price;}msg+='کل ٹوٹل: '+total+' روپے';window.open('https://wa.me/923479543205?text='+msg);}
+function adminLogin(){var p=prompt('ایڈمن پاس ورڈ:');if(p=='1234'){alert('ایڈمن کھل گیا! اس سادہ والے ورژن میں ریٹ اوپر والے کوڈ میں بدلنے ہوں گے، اگلے ورژن میں ایڈمن بھی لگا دوں گا۔');}else{alert('غلط پاس ورڈ!')}}
+</script>
+</body>
+</html>
