@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فیصل سپر سٹور - ساہنا</title>
+<style>
+body{font-family:Arial;background:#f1f5f9;margin:0;padding:10px}
+h1{text-align:center;color:#0f766e;margin:5px}
+.box{background:white;padding:12px;border-radius:12px;margin-bottom:10px;box-shadow:0 2px 8px #0001}
+button{padding:10px 14px;border:0;border-radius:8px;background:#0f766e;color:white;font-weight:bold;cursor:pointer;margin:2px}
+button.w{background:#f59e0b;color:black}
+input,select{padding:9px;width:100%;margin:4px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #eee;padding:8px;text-align:center}
+.low{background:#fee2e2 !important;color:#b91c1c;font-weight:bold}
+.profit{background:#dcfce7;padding:10px;border-radius:10px;text-align:center;font-weight:bold}
+.small{font-size:12px;color:#555}
+</style>
+</head>
+<body>
+<h1>فیصل سپر سٹور - ساہنا</h1>
+<p style="text-align:center" class="small">کامران ظفر - 03479543205 | فری ہوم ڈیلیوری</p>
+
+<div class="box">
+<b>موڈ سلیکٹ کریں:</b><br>
+<button onclick="setMode('retail')" id="bRetail">پرچون ریٹ</button>
+<button onclick="setMode('wholesale')" id="bWhole" class="w">ہول سیل ریٹ</button>
+<span id="modeText" style="font-weight:bold"> | ابھی: پرچون</span>
+</div>
+
+<div class="box">
+<input id="search" placeholder="آئٹم تلاش کریں... جیسے سپریم، چینی" oninput="render()">
+<div id="list"></div>
+</div>
+
+<div class="box">
+<h3>بل / آرڈر</h3>
+<table><tr><th>آئٹم</th><th>تعداد</th><th>ریٹ</th><th>ٹوٹل</th><th></th></tr><tbody id="bill"></tbody></table>
+<p id="weightLine"></p>
+<div class="profit" id="profitBox">کل سیل: 0 | کل خرید: 0 | منافع: 0</div><br>
+<button onclick="sendWhatsApp()">واٹس ایپ پر بل بھیجیں</button>
+<button onclick="clearBill()" style="background:#dc2626">بل صاف کریں</button>
+</div>
+
+<div class="box">
+<h3>ریٹ بدلیں - ایپ کے اندر ہی</h3>
+<p class="small">آئٹم سلیکٹ کریں، نیا ریٹ لکھیں، Save دبائیں۔ لنک وہی رہے گا۔</p>
+<select id="editSelect"></select>
+<input id="eBuy" type="number" placeholder="نیا Purchase ریٹ">
+<input id="eWhole" type="number" placeholder="نیا Wholesale ریٹ">
+<input id="eRetail" type="number" placeholder="نیا Retail ریٹ">
+<button onclick="saveRate()">Save ریٹ</button>
+</div>
+
+<script>
+let items=[
+{name:"چینی 1 کلو",unit:"کلو",weight:1,buy:122,whole:125,retail:130},
+{name:"چینی 1 گٹو",unit:"گٹو",weight:50,buy:6100,whole:6250,retail:6500},
+{name:"سپریم چائے 100 والی",unit:"پیکٹ",weight:0.1,buy:87,whole:93,retail:100},
+{name:"سپریم چائے 200 والی",unit:"پیکٹ",weight:0.2,buy:172,whole:175,retail:200},
+{name:"سپریم چائے 400 والی",unit:"پیکٹ",weight:0.4,buy:348,whole:375,retail:400},
+{name:"سپریم چائے 950 والی",unit:"پیکٹ",weight:0.5,buy:835,whole:870,retail:950},
+{name:"سپریم چائے 1850 والی 900 گرام",unit:"پیکٹ",weight:0.9,buy:1600,whole:1750,retail:1850},
+];
+let mode='retail';
+let cart={};
+function priceOf(it){return mode=='retail'?it.retail:it.whole}
+function setMode(m){mode=m;document.getElementById('modeText').innerText=' | ابھی: '+(m=='retail'?'پرچون':'ہول سیل');render();renderBill()}
+function render(){
+ let q=document.getElementById('search').value||'';
+ let html='';
+ items.forEach((it,i)=>{
+  if(!it.name.includes(q)) return;
+  let p=priceOf(it);
+  html+=`<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:8px"><div><b>${it.name}</b><br><span class="small">خرید ${it.buy} | ${mode=='retail'?'پرچون':'ہول سیل'} ${p} | ${it.unit}</span></div><button onclick="add(${i})">+ Add</button></div>`;
+ });
+ document.getElementById('list').innerHTML=html||'کوئی آئٹم نہیں ملی';
+ let sel=document.getElementById('editSelect');
+ if(sel.options.length!=items.length){sel.innerHTML=items.map((it,i)=>`<option value="${i}">${it.name}</option>`).join('')}
+}
+function add(i){cart[i]=(cart[i]||0)+1;renderBill()}
+function changeQty(i,d){cart[i]+=d;if(cart[i]<=0)delete cart[i];renderBill()}
+function renderBill(){
+ let total=0,buyTotal=0,wt=0,html='';
+ for(let i in cart){
+  let it=items[i],qty=cart[i],p=priceOf(it),t=p*qty;
+  total+=t;buyTotal+=it.buy*qty;wt+=it.weight*qty;
+  let isLow=p<it.buy;
+  html+=`<tr class="${isLow?'low':''}"><td>${it.name}<br>${isLow?'<span>⚠️ LOW PRICE - نقصان!</span>':''}</td><td><button onclick="changeQty(${i},-1)">-</button> ${qty} ${it.unit} <button onclick="changeQty(${i},1)">+</button></td><td>${p}</td><td>${t}</td><td><button onclick="changeQty(${i},-100)" style="background:#dc2626">x</button></td></tr>`;
+ }
+ document.getElementById('bill').innerHTML=html||'<tr><td colspan=5>بل خالی ہے</td></tr>';
+ document.getElementById('weightLine').innerText='کل وزن: '+wt.toFixed(2)+' کلو';
+ document.getElementById('profitBox').innerText=`کل سیل: ${total} | کل خرید: ${buyTotal} | منافع: ${total-buyTotal} روپے`;
+}
+function saveRate(){
+ let i=document.getElementById('editSelect').value;
+ let b=document.getElementById('eBuy').value, w=document.getElementById('eWhole').value, r=document.getElementById('eRetail').value;
+ if(b) items[i].buy=Number(b);
+ if(w) items[i].whole=Number(w);
+ if(r) items[i].retail=Number(r);
+ alert('ریٹ بدل گیا! '+items[i].name);
+ render();renderBill();
+}
+function clearBill(){cart={};renderBill()}
+function sendWhatsApp(){
+ let msg='فیصل سپر سٹور - آرڈر%0A';
+ for(let i in cart){let it=items[i];msg+=`${it.name} - ${cart[i]} ${it.unit} x ${priceOf(it)} = ${priceOf(it)*cart[i]}%0A`}
+ msg+=document.getElementById('profitBox').innerText;
+ window.open('https://wa.me/923479543205?text='+msg);
+}
+render();renderBill();
+</script>
+</body>
+</html>
